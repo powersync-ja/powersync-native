@@ -1,3 +1,8 @@
+## 0.2.1 (unreleased)
+
+- Enable `PRAGMA recursive_triggers` on all connections, matching the other PowerSync SDKs.
+  `REPLACE` statements now run `DELETE` triggers for the rows they replace.
+
 ## 0.2.0
 
 - Update PowerSync SQLite core extension to 0.5.4 ([release notes](https://github.com/powersync-ja/powersync-sqlite-core/releases/tag/v0.5.4)).
