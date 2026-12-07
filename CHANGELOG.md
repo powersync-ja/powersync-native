@@ -1,3 +1,9 @@
+## 0.2.2 (unreleased)
+
+- Update the PowerSync core extension to [0.5.5](https://github.com/powersync-ja/powersync-sqlite-core/releases/tag/v0.5.5).
+  Synced changes to existing rows are now applied as an `UPDATE` instead of a `DELETE` followed by an
+  `INSERT`, so they run `UPDATE` triggers on internal `ps_data__` tables and keep their rowid.
+
 ## 0.2.1
 
 - Enable `PRAGMA recursive_triggers` on all connections, matching the other PowerSync SDKs.
