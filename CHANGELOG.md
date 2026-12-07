@@ -2,6 +2,7 @@
 
 - Enable `PRAGMA recursive_triggers` on all connections, matching the other PowerSync SDKs.
   `REPLACE` statements now run `DELETE` triggers for the rows they replace.
+- Managed tables (the `direct` table option) are now in [beta](https://docs.powersync.com/resources/feature-status).
 
 ## 0.2.0
 
