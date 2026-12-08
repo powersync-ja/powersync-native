@@ -3351,9 +3351,9 @@ dependencies = [
 
 [[package]]
 name = "powersync_core"
-version = "0.5.4"
+version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8ac47e1a63d394296de45fed9b6840573f5d0a83dc355897d04019561a55b92"
+checksum = "d08bd3bd633a44922c2ecd7ce3ecb58b6e376d0366524c7407bce046c3be5cbe"
 dependencies = [
  "bytes",
  "const_format",
@@ -3370,9 +3370,9 @@ dependencies = [
 
 [[package]]
 name = "powersync_sqlite_nostd"
-version = "0.5.4"
+version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fafde7843829cfa538f62e4bd9c35367d08cb3ac5ea214cbe9671fcef0c13db9"
+checksum = "e040316c7c8aa7652046a24546bb6e87d293a312bcca925f723c3d09fc2202dc"
 dependencies = [
  "bindgen",
  "num-derive 0.4.2",
