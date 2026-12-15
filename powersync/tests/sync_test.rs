@@ -468,6 +468,74 @@ fn upload_retry() {
 }
 
 #[test]
+fn upload_error_survives_unrelated_status_updates() {
+    #[derive(Error, Debug)]
+    #[error("Deliberate failure on first upload")]
+    struct FirstUploadFailure;
+
+    let sync = SyncStreamTest::new();
+    let did_upload = Arc::new(Event::new());
+    let is_first_upload = Arc::new(AtomicBool::new(true));
+
+    let mut options = SyncOptions::new(SyncStreamTest::TEST_ENDPOINT, TestConnector::default(), {
+        let db = sync.db.clone();
+        let did_upload = did_upload.clone();
+
+        move || {
+            let db = db.clone();
+            let did_upload = did_upload.clone();
+            let is_first_upload = is_first_upload.clone();
+
+            async move {
+                if let Some(tx) = db.next_crud_transaction().await? {
+                    if is_first_upload.swap(false, Ordering::SeqCst) {
+                        return Err(PowerSyncError::upload_error(FirstUploadFailure));
+                    }
+
+                    tx.complete().await?;
+                    did_upload.notify(usize::MAX);
+                }
+
+                Ok(())
+            }
+        }
+    });
+    options.with_retry_delay(Duration::from_hours(1));
+    sync.run(sync.db.connect(options));
+
+    sync.run(async {
+        let request = sync.test.http.receive_requests.recv().await.unwrap();
+        sync.wait_for_status(|s| s.is_connected()).await;
+
+        execute(
+            &sync.db,
+            "INSERT INTO users (id, name) VALUES (uuid(), ?)",
+            params!["local mutation"],
+        )
+        .await;
+        sync.wait_for_status(|s| s.upload_error().is_some()).await;
+
+        // An unrelated status update must not clear the upload error.
+        request
+            .channel
+            .send(SyncLine::Custom(json!("invalid sync line")))
+            .await
+            .unwrap();
+        sync.wait_for_status(|s| s.download_error().is_some()).await;
+        assert!(sync.db.status().upload_error().is_some());
+    });
+
+    // The upload error is cleared once the retried upload succeeds.
+    let upload_listener = did_upload.listen();
+    sync.test.advance_time(Duration::from_hours(1));
+    sync.run(async {
+        upload_listener.await;
+        sync.wait_for_status(|s| s.upload_error().is_none() && !s.is_uploading())
+            .await;
+    });
+}
+
+#[test]
 fn does_not_apply_checkpoint_with_pending_local_data() {
     struct BlockedUploadConnector {
         db: PowerSyncDatabase,
