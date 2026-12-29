@@ -53,7 +53,7 @@ impl SyncStatus {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub enum UploadStatus {
     #[default]
     Idle,
@@ -78,7 +78,7 @@ impl SyncStatusData {
         Self {
             downloading: self.downloading.clone(),
             download_error: self.download_error.clone(),
-            uploads: Default::default(),
+            uploads: self.uploads.clone(),
             is_invalidated: Default::default(),
             invalidated: Default::default(),
         }
